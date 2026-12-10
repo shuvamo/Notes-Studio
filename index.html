@@ -194,7 +194,7 @@ $('go').onclick=async()=>{
  $('go').disabled=false;
 };
 if(standalone&&!local){$('linkbox').hidden=false;$('lead').textContent='Paste a link, check the notes, save the video.';
- $('linknote').textContent='Links are read by Jina Reader (r.jina.ai). Only publish notes you wrote or have permission to use.'}
+ $('linknote').textContent='Send link of webpage of note'}
 (async()=>{if(standalone)return;mcp=await claude.use('mcp');
  if(mcp){$('linkbox').hidden=false;$('lead').textContent='Paste a link, check the notes, save the video.'}})();
 

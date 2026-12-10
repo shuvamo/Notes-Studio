@@ -1,0 +1,320 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Scroll Notes Studio</title>
+<meta name="claude:search" content="A video maker for scrolling study notes. Paste questions, answers and tables in Nepali or English, preview the scroll, add soft music and save an MP4. Also known as a notes to video or sliding notes video tool.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700;800&display=swap">
+<style>
+/* layout: editor column left, video preview and export right; stacks on phones */
+:root{--bg:#f3f1ea;--panel:#fff;--fg:#1d2433;--muted:#5d6475;--line:#d9d4c6;--accent:#8c1d40;--on:#fff;--mark:#fde9b8;--font:'Mukta',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141822;--panel:#1d2330;--fg:#eceef4;--muted:#a3abbd;--line:#343c4f;--accent:#e0668a;--on:#1a0d12;--mark:#4a3c16;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141822;--panel:#1d2330;--fg:#eceef4;--muted:#a3abbd;--line:#343c4f;--accent:#e0668a;--on:#1a0d12;--mark:#4a3c16;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--font)}
+*{box-sizing:border-box}
+.wrap{max-width:1240px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{margin:0;font-size:30px;font-weight:800}h1 span{background:linear-gradient(transparent 58%,var(--mark) 58%)}
+header p{margin:2px 0 18px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px;min-width:0}
+input,select,textarea{font:inherit;font-weight:400;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 10px;width:100%}
+textarea{min-height:430px;resize:vertical;line-height:1.7}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted)}
+code{background:var(--mark);color:var(--fg);padding:0 6px;border-radius:4px}
+button{font:inherit;font-weight:700;border-radius:6px;border:1px solid var(--accent);background:transparent;color:var(--accent);padding:8px 16px;cursor:pointer}
+button.primary{background:var(--accent);color:var(--on)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+canvas{display:block;max-width:100%;max-height:70vh;margin:0 auto;border:1px solid var(--line);border-radius:6px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar input[type=range]{flex:1;min-width:120px;padding:0}
+#time{font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted)}
+progress{width:100%;accent-color:var(--accent)}
+#status{margin:0;min-height:1.5em}
+</style>
+<div class="wrap">
+<header><h1><span>Scroll Notes Studio</span></h1><p id="lead">Copy a whole notes page and paste it into the box, then make the video.</p></header>
+<div class="grid">
+<section aria-label="Notes">
+  <div id="linkbox">
+    <label for="url">Website link of the questions and answers</label>
+    <small id="linknote" style="color:var(--muted)">Links are read by an outside reading service. Only publish notes you wrote or have permission to use.</small>
+    <div class="bar"><input id="url" type="url" placeholder="https://" style="flex:1;min-width:200px"><button id="go" class="primary">Get notes and make video</button></div>
+  </div>
+  <div class="row">
+    <label>Video title<input id="title" value="मातृत्व"></label>
+    <label>Line under title<input id="sub" value="कक्षा १२ नेपाली · पाठ ८"></label>
+  </div>
+  <label>Notes<textarea id="text" spellcheck="false"># शब्दभण्डार
+? दिइएका शब्द र अर्थबिच जोडा मिलाउनुहोस्।
+शब्द | अर्थ
+सर्वस्व | सारा सम्पत्ति
+अप्रत्याशित | आकस्मिक
+ग्लानि | पछुतो
+
+# बोध र अभिव्यक्ति
+? ममता झ्यालमा बसेर कसको प्रतीक्षा गर्दै थिइन्?
+ममता झ्यालमा बसेर सुबोधको प्रतीक्षा गर्दै थिइन्।
+
+? ममतामा मानसिक द्वन्द्व आउनुका कारण के के हुन्?
+- पतिको मृत्युपछिको एक्लोपन र असुरक्षा
+- आत्मीय प्रेमको चाहना पूरा नहुनु
+- प्रेमी र सन्तानमध्ये एक रोज्नुपर्ने अवस्था</textarea></label>
+  <div class="keys"><span><code># </code> section</span><span><code>? </code> question</span><span><code>- </code> bullet</span><span><code>a | b</code> table row</span><span>any other line is an answer</span><span>The notes shown first are an example.</span><span>Pasting a copied web page sorts it into these automatically.</span></div>
+  <div class="bar"><button id="open">Open a .txt file</button><input id="file" type="file" accept=".txt,.md,text/plain" hidden></div>
+</section>
+<section aria-label="Video">
+  <canvas id="cv" width="1920" height="1080" aria-label="Video preview"></canvas>
+  <div class="bar"><button id="play">Play</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position"><span id="time"></span></div>
+  <div class="row">
+    <label>Shape<select id="shape"><option value="1920x1080">Wide 16:9 (YouTube)</option><option value="1080x1920">Tall 9:16 (Shorts, TikTok)</option><option value="1280x720">Wide 720p (smaller file)</option></select></label>
+    <label>Colours<select id="theme"><option value="paper">Paper</option><option value="night">Night</option><option value="white">White</option></select></label>
+    <label>Scroll speed<select id="speed"><option value="20">Slow</option><option value="30" selected>Medium</option><option value="45">Fast</option><option value="70">Very fast</option></select></label>
+    <label>Text size<select id="size"><option value="38">Small</option><option value="46" selected>Medium</option><option value="56">Large</option></select></label>
+    <label>Music<select id="music"><option value="soft">Soft built-in</option><option value="own">My own audio file</option><option value="none">No sound</option></select></label>
+    <label id="ownwrap" hidden>Audio file<input id="own" type="file" accept="audio/*"></label>
+  </div>
+  <div class="bar"><button id="make" class="primary">Make video</button><button id="stop" hidden>Cancel</button><button id="save" class="primary" hidden>Save video</button></div>
+  <progress id="prog" value="0" max="1" hidden></progress>
+  <p id="status" role="status"></p>
+</section>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.js"></script>
+<script>
+const $=id=>document.getElementById(id), cv=$('cv'), ctx=cv.getContext('2d');
+const FPS=30, HOLD0=3, HOLD1=4, FAM="'Mukta','Noto Sans Devanagari',sans-serif";
+const THEMES={
+ paper:{bg:'#fbf7ee',fg:'#1d2433',head:'#1d2433',sec:'#8c1d40',q:'#fde9b8',qb:'#e09b00',th:'#1f5f5b',cell:'#ffffff',line:'#d8cdb4'},
+ night:{bg:'#12161f',fg:'#eef0f5',head:'#000000',sec:'#a32c55',q:'#3b3115',qb:'#e0a21a',th:'#1f6f69',cell:'#1b2130',line:'#39425a'},
+ white:{bg:'#ffffff',fg:'#111111',head:'#14416b',sec:'#14416b',q:'#e4eef8',qb:'#2b73b5',th:'#14416b',cell:'#ffffff',line:'#c5d1de'}};
+let doc={blocks:[],height:0}, pos=0, playing=false, last=0, blob=null, cancel=false, busy=false, downloads=null;
+
+function settings(){const [w,h]=$('shape').value.split('x').map(Number);const k=Math.min(w,h)/1080;
+ return {w,h,k,t:THEMES[$('theme').value],fs:+$('size').value*k,speed:+$('speed').value*k,bar:Math.round(110*k),pad:Math.round((w>h?150:60)*k)}}
+const font=(px,wt=400)=>`${wt} ${px}px ${FAM}`;
+function wrap(text,width,f){ctx.font=f;const out=[];let line='';
+ for(let word of text.split(/\s+/)){
+  const next=line?line+' '+word:word;
+  if(ctx.measureText(next).width<=width){line=next;continue}
+  if(line)out.push(line);line='';
+  for(const g of new Intl.Segmenter().segment(word)){ if(line&&ctx.measureText(line+g.segment).width>width){out.push(line);line=''} line+=g.segment }
+ }
+ if(line)out.push(line);return out}
+
+function layout(){
+ const s=settings(),W=s.w-2*s.pad,lh=s.fs*1.65,u=s.k,blocks=[];let y=50*u;
+ const add=(gap,h,draw)=>{y+=gap;blocks.push({y,h,draw});y+=h};
+ const lines=(ls,x,top,step,f,color,align='left')=>{ctx.font=f;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';ls.forEach((l,i)=>ctx.fillText(l,x,top+step*(i+.5)))};
+ const box=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,14*u);ctx.fill()};
+ const t=s.t,mid=s.w/2;
+ const title=wrap($('title').value||' ',W,font(s.fs*2.3,800)),sub=wrap($('sub').value||' ',W,font(s.fs*1.05));
+ add(60*u,title.length*s.fs*3.2,top=>lines(title,mid,top,s.fs*3.2,font(s.fs*2.3,800),t.sec,'center'));
+ add(0,sub.length*lh,top=>lines(sub,mid,top,lh,font(s.fs*1.05),t.fg,'center'));
+ const src=$('text').value.split('\n');
+ for(let i=0;i<src.length;i++){
+  const raw=src[i].trim();if(!raw)continue;
+  if(raw.startsWith('#')){const f=font(s.fs*1.35,800),ls=wrap(raw.replace(/^#+\s*/,''),W-60*u,f),h=ls.length*s.fs*2.1+30*u;
+   add(80*u,h,top=>{box(s.pad,top,W,h,t.sec);lines(ls,mid,top+15*u,s.fs*2.1,f,'#fff','center')})}
+  else if(raw.startsWith('?')){const f=font(s.fs,700),ls=wrap(raw.slice(1).trim(),W-70*u,f),h=ls.length*lh+30*u;
+   add(50*u,h,top=>{box(s.pad,top,W,h,t.q);ctx.fillStyle=t.qb;ctx.fillRect(s.pad,top,12*u,h);lines(ls,s.pad+40*u,top+15*u,lh,f,t.fg)})}
+  else if(raw.startsWith('- ')){const f=font(s.fs),ls=wrap(raw.slice(2),W-70*u,f);
+   add(8*u,ls.length*lh,top=>{ctx.fillStyle=t.qb;ctx.beginPath();ctx.arc(s.pad+24*u,top+lh/2,7*u,0,7);ctx.fill();lines(ls,s.pad+55*u,top,lh,f,t.fg)})}
+  else if(raw.includes('|')){const rows=[];
+   while(i<src.length&&src[i].includes('|')&&!/^\s*[#?]/.test(src[i])){const c=src[i].trim().replace(/^\||\|$/g,'').split('|').map(x=>x.trim());if(!c.every(x=>/^:?-+:?$/.test(x)))rows.push(c);i++}
+   i--;const n=Math.max(...rows.map(r=>r.length)),cw=W/n;
+   rows.forEach((r,ri)=>{const f=font(s.fs*.92,ri?400:700),cells=Array.from({length:n},(_,c)=>wrap(r[c]||'',cw-40*u,f)),h=Math.max(1,...cells.map(c=>c.length))*lh+14*u;
+    add(ri?0:18*u,h,top=>cells.forEach((ls,c)=>{const x=s.pad+c*cw;ctx.fillStyle=ri?t.cell:t.th;ctx.fillRect(x,top,cw,h);ctx.strokeStyle=t.line;ctx.lineWidth=2*u;ctx.strokeRect(x,top,cw,h);lines(ls,x+20*u,top+7*u,lh,f,ri?t.fg:'#fff')}))})}
+  else{const f=font(s.fs),ls=wrap(raw,W-20*u,f);add(16*u,ls.length*lh,top=>lines(ls,s.pad+10*u,top,lh,f,t.fg))}
+ }
+ doc={blocks,height:y+100*u,s};
+ if(cv.width!==s.w||cv.height!==s.h){cv.width=s.w;cv.height=s.h}
+}
+const distance=()=>Math.max(0,doc.height-(doc.s.h-doc.s.bar));
+const duration=()=>HOLD0+HOLD1+distance()/doc.s.speed;
+function draw(time){
+ const s=doc.s,off=Math.round(Math.min(Math.max(time-HOLD0,0)*s.speed,distance()));
+ ctx.fillStyle=s.t.bg;ctx.fillRect(0,0,s.w,s.h);
+ ctx.save();ctx.translate(0,s.bar-off);
+ for(const b of doc.blocks) if(b.y+b.h>=off&&b.y<=off+s.h) b.draw(b.y);
+ ctx.restore();
+ ctx.fillStyle=s.t.head;ctx.fillRect(0,0,s.w,s.bar);
+ const head=[$('title').value,$('sub').value].filter(Boolean).join(' — ');
+ ctx.fillStyle='#fff';ctx.font=font(40*s.k,700);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(head,s.w/2,s.bar/2,s.w-40*s.k);
+}
+const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function show(){const d=duration();pos=Math.min(pos,d);draw(pos);$('seek').value=pos/d*1000;$('time').textContent=clock(pos)+' / '+clock(d)}
+function stale(){if(busy)return;blob=null;$('save').hidden=true;$('status').textContent='';layout();show();
+ try{localStorage.setItem('scrollnotes',JSON.stringify(Object.fromEntries(['title','sub','text','shape','theme','speed','size'].map(i=>[i,$(i).value]))))}catch(e){}}
+function tick(now){if(!playing)return;pos+=(now-last)/1000;last=now;if(pos>=duration()){pos=duration();playing=false;$('play').textContent='Play'}show();requestAnimationFrame(tick)}
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play';if(playing){if(pos>=duration())pos=0;last=performance.now();requestAnimationFrame(tick)}};
+$('seek').oninput=()=>{pos=$('seek').value/1000*duration();show()};
+let timer;for(const id of ['title','sub','text'])$(id).oninput=()=>{clearTimeout(timer);timer=setTimeout(stale,250)};
+for(const id of ['shape','theme','speed','size','music','own'])$(id).onchange=()=>{$('ownwrap').hidden=$('music').value!=='own';stale()};
+$('open').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];if(f){$('text').value=await f.text();pos=0;stale()}$('file').value=''};
+
+function fromHTML(html){
+ const d=new DOMParser().parseFromString(html,'text/html');
+ d.querySelectorAll('script,style,noscript,nav,header,footer,aside,form,iframe,svg,button,select,[hidden]').forEach(e=>e.remove());
+ const root=d.querySelector('article')||d.querySelector('main')||d.body, out=[];
+ const clean=e=>e.textContent.replace(/\|/g,'/').replace(/\s+/g,' ').trim();
+ const isQ=t=>t.length<300&&(/[?？]\s*[।.]?$/.test(t)||/^\(?[0-9०-९कखगघङ]{1,2}[.)]/.test(t)||/(नुहोस्|ुहोस)\s*[।:]?$/.test(t));
+ const text=(t,h)=>{if(!t)return;if(isQ(t))out.push('','? '+t);else if(h)out.push('','# '+t);else out.push(t.replace(/^[#?]+\s*/,''))};
+ const BLOCK='h1,h2,h3,h4,h5,h6,p,ul,ol,table,div,section,article,blockquote,pre';
+ (function walk(node){let loose='';const flush=()=>{text(loose.replace(/\|/g,'/').replace(/\s+/g,' ').trim());loose=''};
+  for(const c of node.childNodes){
+   if(c.nodeType===3){loose+=c.textContent;continue}
+   if(c.nodeType!==1)continue;const tag=c.tagName.toLowerCase();
+   if(tag==='br'){flush();continue}
+   if(/^h[1-6]$/.test(tag)){flush();text(clean(c),true)}
+   else if(tag==='table'){flush();out.push('');for(const r of c.querySelectorAll('tr')){const cells=[...r.children].map(clean);if(cells.some(Boolean))out.push(cells.length>1?cells.join(' | '):cells[0])}out.push('')}
+   else if(tag==='li'){flush();if(c.querySelector(BLOCK))walk(c);else{const t=clean(c);if(t)out.push('- '+t)}}
+   else if(c.matches(BLOCK)||c.querySelector(BLOCK)){flush();walk(c)}
+   else loose+=c.textContent;
+  }
+  flush()})(root);
+ return out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+$('text').addEventListener('paste',ev=>{
+ const html=ev.clipboardData.getData('text/html');if(!/<(h[1-6]|table|li|p)[\s>]/i.test(html))return;
+ const notes=fromHTML(html);if(!notes)return;ev.preventDefault();
+ const t=$('text');t.setRangeText(notes,t.selectionStart,t.selectionEnd,'end');pos=0;stale();
+});
+const local=!!window.LINKSERVER, standalone=!(window.claude&&window.claude.use);
+if(local){$('linkbox').hidden=false;$('lead').textContent='Paste a link, check the notes, save the video.'}
+$('go').onclick=async()=>{
+ const url=$('url').value.trim();if(!/^https?:\/\//i.test(url)){$('status').textContent='Paste a full website link that starts with https://';return}
+ $('go').disabled=true;$('status').textContent='Reading the page';
+ try{const {title,notes}=await readLink(url);
+  if(notes.length<40)throw new Error('No readable notes were found on that page. Copy the page and paste it into the notes box instead.');
+  $('title').value=title||'Notes';$('sub').value='';$('text').value=notes;pos=0;stale();$('make').click();
+ }catch(e){$('status').textContent=e.message}
+ $('go').disabled=false;
+};
+if(standalone&&!local){$('linkbox').hidden=false;$('lead').textContent='Paste a link, check the notes, save the video.';
+ $('linknote').textContent='Links are read by Jina Reader (r.jina.ai). Only publish notes you wrote or have permission to use.'}
+(async()=>{if(standalone)return;mcp=await claude.use('mcp');
+ if(mcp){$('linkbox').hidden=false;$('lead').textContent='Paste a link, check the notes, save the video.'}})();
+
+function fromMarkdown(md){
+ md=md.replace(/\r/g,'').replace(/^(?![ \t]*[|#*+-])(.*\S.*)\n=+[ \t]*$/gm,'# $1').replace(/^(?![ \t]*[|#*+-])(.*\S.*)\n-{3,}[ \t]*$/gm,'## $1');
+ const out=[];let buf='',title='',started=!/^#\s/m.test(md);
+ const flush=()=>{if(buf.trim())out.push(buf.trim());buf=''};
+ const plain=t=>t.replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/\*\*|__|`/g,'').replace(/\\([-#*_.()|\[\]])/g,'$1').replace(/\s+/g,' ').trim();
+ for(const line of md.split('\n')){
+  const brk=/ {2,}$/.test(line);let r=line.trim();
+  const h=r.match(/^(#{1,6})\s+(.*)/);
+  if(!started){if(h&&h[1].length===1){started=true;title=plain(h[2])}continue}
+  if(h){flush();const t=plain(h[2]);
+   if(/^(about( us)?|site links|highlights|related|comments|leave a reply)\b/i.test(t))break;
+   if(!t)continue;
+   if(h[1].length>=4||/[?？]\s*[।.]?$/.test(t)||/(नुहोस्|ुहोस)\s*[।:]?$/.test(t))out.push('','? '+t);else out.push('','# '+t);continue}
+  if(!r||/^([*_-]\s*){3,}$/.test(r)){flush();continue}
+  if(/^[*+-]?\s*(!?\[[^\]]*\]\([^)]*\)[\s\/|›»·]*)+$/.test(r)||/download .*app|app store|play store/i.test(r)){flush();continue}
+  if(r.startsWith('|')){flush();const c=r.replace(/^\||\|$/g,'').split('|').map(plain);if(!c.every(x=>/^:?-*:?$/.test(x)))out.push(c.join(' | '));if(c.length<2)out[out.length-1]+=' |';continue}
+  const bullet=/^(\\-|[-*+]\s)/.test(r);
+  if(bullet){flush();r=r.replace(/^(\\-|[-*+])\s*/,'');buf='- '+plain(r)}
+  else{const t=plain(r).replace(/\|/g,'/').replace(/^[#?]+\s*/,'');buf+=(buf?' ':'')+t}
+  if(brk)flush();
+ }
+ flush();
+ return {title,notes:out.join('\n').replace(/\n{3,}/g,'\n\n').trim()};
+}
+let mcp=null;
+async function readLink(url){
+ if(local){const r=await fetch('/fetch?url='+encodeURIComponent(url));const body=await r.text();if(!r.ok)throw new Error(body);
+  const h=new DOMParser().parseFromString(body,'text/html').querySelector('h1'),title=h?h.textContent.trim():'';
+  let notes=fromHTML(body);if(title)notes=notes.replace('# '+title+'\n','').trim();return {title,notes}}
+ if(!mcp){let body;
+  try{const r=await fetch('https://r.jina.ai/'+url);if(!r.ok)throw 0;body=await r.text()}
+  catch(e){throw new Error('The reading service could not open that link. Wait a minute and try again, or copy the page and paste it into the notes box.')}
+  const t=(body.match(/^Title:\s*(.*)$/m)||[])[1]||'',i=body.indexOf('Markdown Content:');
+  const n=fromMarkdown(i<0?body:body.slice(i+17));return {title:n.title||t,notes:n.notes};
+ }
+ let res;
+ try{res=await mcp.callTool('Parallel Search','web_fetch',{urls:[url],full_content:true,objective:'All questions and answers on the page'})}
+ catch(e){const why={server_not_connected:'Connect Parallel Search in claude.ai Settings, under Connectors, then try again.',needs_reauth:'Reconnect Parallel Search in claude.ai Settings, under Connectors.',not_in_manifest:'This page was not allowed to use Parallel Search. Reload and allow it to read links.',approval_required:'Press the button again and allow Parallel Search.',response_too_large:'That page is too long to read at once. Copy it and paste it into the notes box.'};
+  throw new Error(why[e.code]||'Parallel Search could not read the link just now. Try again, or copy the page and paste it into the notes box.')}
+ let p=res.payload;if(typeof p==='string')try{p=JSON.parse(p)}catch(e){}
+ const page=p&&p.results&&p.results[0];
+ if(!page||!page.full_content)throw new Error('Parallel Search found no text at that link. Check the link, or copy the page and paste it into the notes box.');
+ const n=fromMarkdown(page.full_content);return {title:n.title||page.title||'',notes:n.notes};
+}
+
+const RATE=48000;
+function softLoop(){const chords=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]],L=8*RATE,out=new Float32Array(L*4);
+ chords.forEach((ch,c)=>{for(let i=0;i<L;i++){const t=i/RATE;let v=0;for(const f of ch)v+=Math.sin(6.2832*f*t)+.3*Math.sin(12.566*f*t)+.5*Math.sin(3.1416*f*t);
+  const n=Math.floor(t/2),u=t-n*2;v+=.9*Math.sin(6.2832*ch[n===3?1:n]*2*u)*Math.exp(-2.2*u)*Math.min(u/.02,1);
+  out[c*L+i]=v*Math.max(0,Math.min(1,t/1.5,(8-t)/1.5))*.035}});return [out]}
+async function soundLoop(){
+ if($('music').value==='none')return null;
+ if($('music').value==='soft')return softLoop();
+ const f=$('own').files[0];if(!f)throw new Error('Choose an audio file first, or pick another music option.');
+ let b;try{b=await new OfflineAudioContext(1,1,RATE).decodeAudioData(await f.arrayBuffer())}catch(e){throw new Error('That audio file could not be read. Try an MP3 or WAV.')}
+ return [b.getChannelData(0)]}
+
+async function pick(Enc,list){for(const c of list){try{if((await Enc.isConfigSupported(c)).supported)return c}catch(e){}}return null}
+async function make(){
+ if(!window.VideoEncoder||!window.Mp4Muxer)throw new Error('This browser cannot create video. Open this page in a recent Chrome or Edge on a computer.');
+ await document.fonts.ready;layout();
+ const s=doc.s,dur=duration(),frames=Math.ceil(dur*FPS),bitrate=s.w===1280?1.2e6:2.2e6;
+ const base={width:s.w,height:s.h,bitrate,framerate:FPS};
+ const vc=await pick(VideoEncoder,['avc1.640028','avc1.4d0028','avc1.42002a','vp09.00.40.08'].map(codec=>({...base,codec})));
+ if(!vc)throw new Error('This browser has no video encoder for this size. Try the 720p shape or use Chrome.');
+ const loop=await soundLoop();let ac=null;
+ if(loop){if(window.AudioEncoder)ac=await pick(AudioEncoder,['mp4a.40.2','opus'].map(codec=>({codec,sampleRate:RATE,numberOfChannels:1,bitrate:96000})));
+  if(!ac)throw new Error('This browser cannot encode sound. Choose "No sound" or use Chrome.')}
+ const target=new Mp4Muxer.ArrayBufferTarget();
+ const mux=new Mp4Muxer.Muxer({target,fastStart:'in-memory',video:{codec:vc.codec.startsWith('avc')?'avc':'vp9',width:s.w,height:s.h},
+  ...(ac?{audio:{codec:ac.codec==='opus'?'opus':'aac',numberOfChannels:1,sampleRate:RATE}}:{})});
+ let fail=null;
+ const ve=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>fail=e});ve.configure(vc);
+ const drain=async enc=>{while(enc.encodeQueueSize>8&&!fail)await new Promise(r=>{enc.addEventListener('dequeue',r,{once:true});setTimeout(r,200)})};
+ for(let i=0;i<frames;i++){
+  if(cancel||fail)break;
+  draw(i/FPS);const fr=new VideoFrame(cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});
+  ve.encode(fr,{keyFrame:i%(FPS*4)===0});fr.close();await drain(ve);
+  if(i%30===0){$('prog').value=i/frames*.92;$('status').textContent=`Drawing the video: ${clock(i/FPS)} of ${clock(dur)}`;await new Promise(r=>setTimeout(r))}
+ }
+ if(ac&&!cancel&&!fail){
+  $('status').textContent='Adding music';
+  const ae=new AudioEncoder({output:(c,m)=>mux.addAudioChunk(c,m),error:e=>fail=e});ae.configure(ac);
+  const total=Math.ceil(dur*RATE),src=loop[0];
+  for(let p=0;p<total&&!fail&&!cancel;p+=4800){
+   const n=Math.min(4800,total-p),d=new Float32Array(n);
+   for(let j=0;j<n;j++){const k=p+j;d[j]=src[k%src.length]*Math.max(0,Math.min(1,k/(2*RATE),(total-k)/(4*RATE)))}
+   const ad=new AudioData({format:'f32-planar',sampleRate:RATE,numberOfFrames:n,numberOfChannels:1,timestamp:Math.round(p*1e6/RATE),data:d});
+   ae.encode(ad);ad.close();await drain(ae)}
+  await ae.flush();ae.close();
+ }
+ if(!fail)await ve.flush();ve.close();
+ if(fail)throw new Error('Video encoding stopped: '+fail.message);
+ if(cancel)return null;
+ mux.finalize();return new Blob([target.buffer],{type:'video/mp4'});
+}
+const lock=on=>{busy=on;for(const el of document.querySelectorAll('input,select,textarea,#play,#open,#make'))el.disabled=on;$('stop').hidden=!on;$('prog').hidden=!on};
+$('make').onclick=async()=>{
+ playing=false;$('play').textContent='Play';cancel=false;blob=null;$('save').hidden=true;lock(true);$('prog').value=0;
+ try{blob=await make();
+  if(!blob)$('status').textContent='Cancelled.';
+  else{const mb=(blob.size/1048576).toFixed(1);
+   $('save').hidden=!(downloads||standalone);$('status').textContent=(downloads||standalone)?`Your video is ready (${mb} MB). Press Save video.`:`The video was made (${mb} MB), but saving is not available in this view. Open the page on claude.ai in a computer browser.`}
+ }catch(e){$('status').textContent=e.message}
+ lock(false);show();
+};
+$('stop').onclick=()=>cancel=true;
+$('save').onclick=async()=>{
+ const name=($('title').value.replace(/[\\/:*?"<>|]/g,'').trim()||'notes')+'.mp4';
+ if(standalone){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();$('status').textContent='Saved to your Downloads folder.';return}
+ try{await downloads.save({filename:name,data:blob});$('status').textContent='Saved.'}
+ catch(e){$('status').textContent=e.code==='declined'?'Not saved. Press Save video to try again.':'Could not save here ('+e.code+'). Try Chrome on a computer.'}
+};
+try{const d=JSON.parse(localStorage.getItem('scrollnotes'));if(d)for(const k in d)$(k).value=d[k]}catch(e){}
+layout();show();
+document.fonts.load(font(40,400),'क').then(()=>Promise.all([700,800].map(w=>document.fonts.load(font(40,w),'क')))).finally(stale);
+(async()=>{downloads=!standalone?await claude.use('downloads'):null;if(downloads&&blob)$('save').hidden=false})();
+</script>
+
+</body></html>
